@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isaiah Connect | Buy Now</title>
+  <meta name="description" content="Get your Isaiah Connect digital product securely through Flutterwave.">
+  <style>
+    :root { --ink:#10202f; --accent:#0b6bcb; --soft:#f4f8fc; --green:#118a5b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:var(--soft); }
+    .wrap { max-width:1080px; margin:auto; padding:24px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:12px 0 26px; }
+    .brand { font-size:22px; font-weight:800; color:var(--accent); }
+    nav a { margin-left:14px; color:var(--ink); text-decoration:none; font-weight:600; }
+    .hero { display:grid; grid-template-columns:1.15fr .85fr; gap:28px; align-items:center; padding:46px 0; }
+    .card { background:white; border-radius:22px; padding:28px; box-shadow:0 12px 35px rgba(16,32,47,.08); }
+    h1 { font-size:clamp(38px,6vw,64px); line-height:1.02; margin:0 0 18px; }
+    h2 { margin-top:0; }
+    .lead { font-size:19px; line-height:1.6; color:#425466; }
+    .price { font-size:38px; font-weight:800; margin:18px 0; }
+    .btn { display:inline-block; border:0; border-radius:12px; padding:16px 22px; font-size:17px; font-weight:800; cursor:pointer; text-decoration:none; }
+    .buy { width:100%; background:var(--accent); color:white; }
+    .buy:disabled { opacity:.6; cursor:wait; }
+    .secondary { background:#e9f2fb; color:var(--accent); }
+    ul { line-height:1.9; padding-left:22px; }
+    .small { font-size:13px; color:#657483; line-height:1.5; }
+    .social { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+    .status { margin-top:14px; padding:12px; border-radius:10px; background:#eef7f2; color:#176b49; display:none; }
+    @media(max-width:780px){ .hero{grid-template-columns:1fr;} nav{display:none;} }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">ISAIAH CONNECT</div>
+    <nav>
+      <a href="#product">Product</a>
+      <a href="#buy">Buy Now</a>
+      <a href="https://web.facebook.com/nkami.echi/" target="_blank" rel="noopener">Facebook</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="product">
+      <div>
+        <p><strong>DIGITAL PRODUCT</strong></p>
+        <h1>Get your copy. Start today.</h1>
+        <p class="lead">A simple, secure buying experience powered by Isaiah Connect and Flutterwave.</p>
+        <div class="social">
+          <a class="btn secondary" href="https://online.fliphtml5.com/isaiahhealthmemoir/bdbf/" target="_blank" rel="noopener">Preview Product</a>
+          <a class="btn secondary" href="https://web.facebook.com/nkami.echi/" target="_blank" rel="noopener">Visit Facebook</a>
+        </div>
+      </div>
+
+      <div class="card" id="buy">
+        <h2>Buy Now</h2>
+        <p>Enter your details and continue to secure checkout.</p>
+        <form id="checkoutForm">
+          <label>Full name<br><input name="name" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd7e0;border-radius:9px"></label>
+          <label>Email<br><input name="email" type="email" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd7e0;border-radius:9px"></label>
+          <label>Phone (optional)<br><input name="phone" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #ccd7e0;border-radius:9px"></label>
+          <div class="price">₦<span id="price">500</span></div>
+          <button class="btn buy" id="buyButton" type="submit">BUY NOW</button>
+          <div class="status" id="status"></div>
+          <p class="small">You will be redirected to Flutterwave to complete payment. Payment is verified on the server before product access is granted.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const API_BASE = ""; // If API is on another domain, set it here.
+const form = document.getElementById("checkoutForm");
+const button = document.getElementById("buyButton");
+const statusBox = document.getElementById("status");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  button.disabled = true;
+  button.textContent = "Opening secure checkout...";
+  statusBox.style.display = "none";
+
+  const data = Object.fromEntries(new FormData(form).entries());
+
+  try {
+    const response = await fetch(`${API_BASE}/api/checkout`, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.checkout_url) throw new Error(result.error || "Checkout could not be created.");
+    window.location.href = result.checkout_url;
+  } catch (err) {
+    statusBox.textContent = err.message;
+    statusBox.style.display = "block";
+    button.disabled = false;
+    button.textContent = "BUY NOW";
+  }
+});
+</script>
+</body>
+</html>
